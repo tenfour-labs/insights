@@ -1,0 +1,1153 @@
+/*
+ * New Chat: four mascots on provider discs, one centred message field, four capture squares.
+ * Lit mascot = included. The lead draws larger. Per-agent settings open from the caption.
+ */
+
+.nc {
+  --nc-hermes: #FFFFFF;
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 24px 96px;
+  background: var(--pane);
+}
+:root:not([data-theme="dark"]) .nc { --nc-hermes: #D4D4D8; }
+
+.nc-center {
+  width: 100%;
+  max-width: 720px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* ---- Mascot stage ---- */
+.nc-stage {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 16px;
+  margin-bottom: 26px;
+}
+.nc-slot {
+  position: relative;
+  width: 160px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.nc-mascot {
+  appearance: none;
+  width: 160px;
+  height: 160px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.nc-disc {
+  position: relative;
+  width: 136px;
+  height: 136px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: var(--ink2);
+  transition: transform 160ms var(--ease-out), background 140ms var(--ease-out);
+}
+.nc-disc img {
+  width: 112px;
+  height: 112px;
+  object-fit: contain;
+  display: block;
+  transition: opacity 140ms var(--ease-out);
+}
+.nc-slot.is-lit .nc-disc {
+  background: var(--c);
+  box-shadow: 0 0 0 1px var(--line);
+}
+.nc-slot.is-lead .nc-disc { transform: scale(1.147); }
+.nc-slot.is-dim .nc-disc img { opacity: 0.4; }
+.nc-slot.is-unavailable .nc-disc img { opacity: 0.25; }
+.nc-mascot:active .nc-disc { transform: scale(0.97); }
+.nc-slot.is-lead .nc-mascot:active .nc-disc { transform: scale(1.12); }
+.nc-slash {
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  top: 50%;
+  height: 1.5px;
+  background: var(--ink2);
+  transform: rotate(-45deg);
+}
+
+.nc-caption {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  min-height: 40px;
+  padding: 5px 10px;
+  border-radius: 9px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: var(--ink2);
+  transition: background 140ms var(--ease-out), color 140ms var(--ease-out), border-color 140ms var(--ease-out);
+}
+button.nc-caption:hover,
+button.nc-caption[aria-expanded="true"] {
+  background: var(--hover);
+  border-color: var(--line);
+  color: var(--ink);
+}
+.nc-caption.is-empty { visibility: hidden; }
+.nc-model {
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 14px;
+  white-space: nowrap;
+}
+
+/* Under-mascot distinct effort pips (exact tier count + Brass XHIGH / Brand Red MAX / Coral ULTRA / Cosmic ∞ PERSIST + independent ⚡ Fast Mode) */
+.tf-pips {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  --pip-color: var(--ink2);
+}
+.tf-pips.is-tier-low { --pip-color: #8F95A0; }
+.tf-pips.is-tier-medium { --pip-color: #4E9F86; }
+.tf-pips.is-tier-high { --pip-color: var(--c, var(--ink)); }
+.tf-pips.is-tier-xhigh { --pip-color: #E0A96D; }
+.tf-pips.is-tier-max { --pip-color: #CF1041; }
+.tf-pips.is-tier-ultra { --pip-color: #FF5E7E; }
+.tf-pips.is-tier-persistent { --pip-color: #FFA89B; }
+
+.tf-pips-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.tf-pips-dots i {
+  width: 5.5px;
+  height: 5.5px;
+  border-radius: 50%;
+  background: var(--pip-color);
+  transition: transform 160ms var(--ease-out), opacity 160ms var(--ease-out), background 160ms var(--ease-out);
+}
+.tf-pips-dots i.is-off {
+  opacity: 0.22;
+  background: var(--ink2);
+}
+.tf-pips.is-tier-max .tf-pips-dots i.is-lit,
+.tf-pips.is-tier-ultra .tf-pips-dots i.is-lit,
+.tf-pips.is-tier-persistent .tf-pips-dots i.is-lit {
+  box-shadow: 0 0 6px rgba(207, 16, 65, 0.55);
+}
+.tf-pips-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 12px;
+  color: var(--pip-color);
+}
+.tf-pips-inf {
+  flex-shrink: 0;
+}
+.tf-pips.is-tier-max .tf-pips-tag {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: #CF1041;
+  color: #FFFFFF;
+}
+.tf-pips.is-tier-ultra .tf-pips-tag {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #A61038 0%, #CF1041 55%, #E85D75 100%);
+  color: #FFFFFF;
+}
+.tf-pips.is-tier-persistent .tf-pips-tag {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #2D0919 0%, #861036 60%, #CF1041 100%);
+  border: 1px solid rgba(255, 168, 155, 0.72);
+  color: #FFE4DF;
+}
+.tf-pips-fast {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #CF1041;
+  line-height: 1;
+}
+:root[data-theme="dark"] .tf-pips-fast {
+  color: #FF5C7A;
+}
+
+/* =====================================================================
+ * TENFOUR POWER DIAL & MODEL LEVEL-UP POPOVER
+ * ===================================================================== */
+.tf-dial-card {
+  top: calc(100% + 8px);
+  left: 50%;
+  width: 364px;
+  padding: 14px 16px 14px;
+  border-radius: 16px;
+  border: 1px solid var(--line-strong);
+  background: var(--raised);
+  color: var(--ink);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.38);
+  text-align: left;
+  transform-origin: top center;
+}
+:root:not([data-theme="dark"]) .tf-dial-card {
+  box-shadow: 0 14px 36px rgba(17, 20, 26, 0.14);
+}
+.tf-dial-card.is-tier-xhigh {
+  border-color: rgba(224, 169, 109, 0.50);
+}
+.tf-dial-card.is-tier-max {
+  border-color: rgba(207, 16, 65, 0.52);
+}
+.tf-dial-card.is-tier-ultra {
+  border-color: rgba(232, 93, 117, 0.62);
+}
+.tf-dial-card.is-tier-persistent {
+  border-color: rgba(255, 168, 155, 0.68);
+}
+
+.tf-dial-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tf-dial-head {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.tf-dial-head-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.tf-dial-ic-btn {
+  appearance: none;
+  border: 0;
+  border-radius: 8px;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  background: transparent;
+  color: var(--ink2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 140ms var(--ease-out), background 140ms var(--ease-out), transform 140ms var(--ease-out);
+}
+.tf-dial-ic-btn:hover:not(:disabled) {
+  color: var(--ink);
+  background: var(--hover);
+}
+.tf-dial-ic-btn:active:not(:disabled) {
+  transform: scale(0.94);
+}
+.tf-dial-ic-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.tf-dial-ic-btn.is-spinning svg {
+  animation: nc-spin 320ms var(--ease-out);
+}
+
+.tf-dial-head-spacer {
+  width: 32px;
+  height: 30px;
+  display: block;
+}
+
+/* Independent Fast Mode (⚡) toggle — never replaced by a flame symbol */
+.tf-dial-fast {
+  color: var(--ink2);
+}
+.tf-dial-fast.is-on {
+  color: #CF1041;
+  background: rgba(207, 16, 65, 0.14);
+}
+:root[data-theme="dark"] .tf-dial-fast.is-on {
+  color: #FF5C7A;
+  background: rgba(207, 16, 65, 0.22);
+}
+
+.tf-dial-center-btn {
+  appearance: none;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  padding: 4px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  transition: background 140ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .tf-dial-center-btn:hover:not(:disabled) {
+    background: var(--hover);
+  }
+}
+
+.tf-dial-effort-slot {
+  position: relative;
+  height: 22px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.tf-dial-effort-label {
+  font: 600 16px/20px var(--font-sans);
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.tf-dial-effort-label.is-tier-low { color: var(--ink2); }
+.tf-dial-effort-label.is-tier-medium { color: #4E9F86; }
+.tf-dial-effort-label.is-tier-high { color: var(--ink); }
+.tf-dial-effort-label.is-tier-xhigh { color: #C58D4E; }
+:root[data-theme="dark"] .tf-dial-effort-label.is-tier-xhigh { color: #E0A96D; }
+.tf-dial-effort-label.is-tier-max { color: #CF1041; }
+:root[data-theme="dark"] .tf-dial-effort-label.is-tier-max { color: #FF5C7A; }
+.tf-dial-effort-label.is-tier-ultra { color: #B81040; }
+:root[data-theme="dark"] .tf-dial-effort-label.is-tier-ultra { color: #FF7B93; }
+.tf-dial-effort-label.is-tier-persistent { color: #8A0E38; }
+:root[data-theme="dark"] .tf-dial-effort-label.is-tier-persistent { color: #FFA89B; }
+
+.tf-dial-sub-slot {
+  height: 17px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tf-dial-model-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11.5px;
+  line-height: 16px;
+  color: var(--ink2);
+  white-space: nowrap;
+}
+.tf-dial-hint {
+  font-size: 11px;
+  line-height: 15px;
+  color: var(--ink2);
+  white-space: nowrap;
+}
+:root:not([data-theme="dark"]) .tf-dial-hint {
+  color: #4A5260;
+}
+
+/* ---- Stepped Track + Codex-Exclusive ∞ Persistent Fusion Bar ---- */
+.tf-dial-track-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+}
+
+.tf-dial-persistent-bar {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #1E0713 0%, #580B28 32%, #9A113C 68%, #CF1041 100%);
+  border: 1px solid rgba(255, 168, 155, 0.52);
+  overflow: hidden;
+  z-index: 2;
+  opacity: 0;
+  pointer-events: none;
+  clip-path: inset(0 0 0 calc(100% - 36px) round 999px);
+  transition: clip-path 260ms var(--ease-out), opacity 180ms var(--ease-out);
+  cursor: pointer;
+}
+.tf-dial-persistent-bar.is-active {
+  opacity: 1;
+  pointer-events: auto;
+  clip-path: inset(0 0 0 0 round 999px);
+}
+
+.tf-dial-track {
+  position: relative;
+  flex: 1 1 auto;
+  height: 36px;
+  border-radius: 999px;
+  background: var(--field);
+  border: 1px solid var(--line-strong);
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  transition: opacity 160ms var(--ease-out);
+}
+.tf-dial-track.is-hidden-under-persistent {
+  opacity: 0;
+  pointer-events: none;
+}
+:root[data-theme="dark"] .tf-dial-track {
+  background: #0B0D11;
+}
+
+.tf-dial-fill-clip {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.tf-dial-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: #8F95A0;
+  clip-path: inset(0 calc((1 - var(--p, 0)) * (100% - 34px)) 0 0 round 999px);
+  transition: clip-path 180ms var(--ease-out), background 200ms var(--ease-out);
+}
+.tf-dial-track.is-dragging .tf-dial-fill {
+  transition: background 180ms var(--ease-out);
+}
+.tf-dial-fill.is-tier-low {
+  background: #6E7685;
+}
+.tf-dial-fill.is-tier-medium {
+  background: linear-gradient(90deg, #2B574A 0%, #4E9F86 100%);
+}
+.tf-dial-fill.is-tier-high {
+  background: var(--c, #8E9EFB);
+}
+.tf-dial-fill.is-tier-xhigh {
+  background: linear-gradient(90deg, #9C6E3B 0%, #E0A96D 100%);
+}
+.tf-dial-fill.is-tier-max {
+  background: linear-gradient(90deg, #8F0C2E 0%, #CF1041 100%);
+}
+.tf-dial-fill.is-tier-ultra {
+  background: linear-gradient(90deg, #6B0B24 0%, #A61038 35%, #CF1041 72%, #FFA89B 100%);
+}
+.tf-dial-fill.is-tier-persistent {
+  background: linear-gradient(90deg, #1E0713 0%, #580B28 32%, #9A113C 68%, #CF1041 100%);
+}
+
+/* Drifting starlight ember particles inside Ultra & Persistent tracks */
+.tf-dial-stars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.tf-dial-star {
+  position: absolute;
+  border-radius: 50%;
+  background: #FFFFFF;
+  opacity: 0.82;
+  animation: tf-star-drift 3s ease-in-out infinite;
+}
+.tf-dial-star.is-bright {
+  background: #FFE9E3;
+  box-shadow: 0 0 6px rgba(255, 224, 214, 0.85);
+}
+@keyframes tf-star-drift {
+  0% {
+    transform: translate3d(-4px, 2px, 0) scale(0.75);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translate3d(6px, -2px, 0) scale(1.15);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate3d(-4px, 2px, 0) scale(0.75);
+    opacity: 0.35;
+  }
+}
+
+.tf-dial-notches {
+  position: absolute;
+  inset: 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.tf-dial-notch {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--ink3);
+  opacity: 0.55;
+  transition: opacity 150ms var(--ease-out), background 150ms var(--ease-out);
+}
+.tf-dial-notch.is-passed {
+  background: rgba(255, 255, 255, 0.72);
+  opacity: 0.9;
+}
+.tf-dial-notch.is-cur {
+  opacity: 0;
+}
+
+.tf-dial-thumb-rail {
+  position: absolute;
+  inset: 0 2px;
+  pointer-events: none;
+}
+.tf-dial-thumb-slide {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: calc(100% - 30px);
+  transform: translate3d(calc(var(--p, 0) * 100%), 0, 0);
+  transition: transform 180ms var(--ease-out);
+}
+.tf-dial-track.is-dragging .tf-dial-thumb-slide {
+  transition: none;
+}
+.tf-dial-thumb-anchor {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 30px;
+  height: 30px;
+  pointer-events: none;
+}
+
+.tf-dial-thumb {
+  display: block;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.32), 0 0 0 1px rgba(0, 0, 0, 0.12);
+  transition: transform 140ms var(--ease-out);
+}
+.tf-dial-track:active .tf-dial-thumb {
+  transform: scale(0.94);
+}
+.tf-dial-track.is-dragging .tf-dial-thumb {
+  transform: scale(1.06);
+}
+
+/* Radial particle spark burst when leveling up into Extra High or Max */
+.tf-dial-burst {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.tf-dial-burst i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 50%;
+  background: #CF1041;
+  animation: tf-spark-burst 560ms var(--ease-out) forwards;
+}
+.tf-dial-burst i.is-alt {
+  background: #FFA89B;
+}
+.tf-dial-burst.is-tier-xhigh i {
+  background: #E0A96D;
+}
+.tf-dial-burst.is-tier-xhigh i.is-alt {
+  background: #FFF0D4;
+}
+.tf-dial-burst.is-tier-persistent i {
+  background: #FFA89B;
+}
+.tf-dial-burst.is-tier-persistent i.is-alt {
+  background: #FFFFFF;
+}
+@keyframes tf-spark-burst {
+  0% {
+    transform: translate(-50%, -50%) translate3d(0, 0, 0) scale(0.6);
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(-50%, -50%) translate3d(var(--dx), var(--dy), 0) scale(0.2);
+    opacity: 0;
+  }
+}
+
+/* Codex-exclusive Circular ∞ Persistent Orb */
+.tf-dial-orb-wrap {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  z-index: 3;
+}
+.tf-dial-orb {
+  appearance: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line-strong);
+  background: #FFFFFF;
+  color: #363B44;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 160ms var(--ease-out), background 180ms var(--ease-out), color 180ms var(--ease-out), border-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
+}
+:root:not([data-theme="dark"]) .tf-dial-orb {
+  background: var(--field);
+  color: var(--ink2);
+}
+.tf-dial-orb:active:not(:disabled) {
+  transform: scale(0.94);
+}
+.tf-dial-orb:hover:not(:disabled) {
+  color: #CF1041;
+  border-color: rgba(207, 16, 65, 0.6);
+}
+.tf-dial-orb.is-persistent-active {
+  background: #FFFFFF;
+  color: #6B0B24;
+  border-color: #FFFFFF;
+  transform: scale(1.04);
+  box-shadow: 0 0 0 2px rgba(255, 168, 155, 0.55), 0 4px 16px rgba(207, 16, 65, 0.48);
+}
+
+.tf-dial-steps-labels {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.tf-dial-steps-track-labels {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px;
+  gap: 2px;
+}
+.tf-dial-step-lbl {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 2px 3px;
+  border-radius: 4px;
+  font-size: 9px;
+  font-weight: 500;
+  color: var(--ink3);
+  transition: color 140ms var(--ease-out);
+}
+.tf-dial-step-persist {
+  width: 36px;
+  flex-shrink: 0;
+  text-align: center;
+  font-size: 13px;
+  line-height: 14px;
+}
+.tf-dial-step-lbl:hover { color: var(--ink); }
+.tf-dial-step-lbl.is-active { font-weight: 700; color: var(--ink); }
+.tf-dial-step-lbl.is-active.is-tier-medium { color: #4E9F86; }
+.tf-dial-step-lbl.is-active.is-tier-xhigh { color: #E0A96D; }
+.tf-dial-step-lbl.is-active.is-tier-max { color: #CF1041; }
+:root[data-theme="dark"] .tf-dial-step-lbl.is-active.is-tier-max { color: #FF5C7A; }
+.tf-dial-step-lbl.is-active.is-tier-ultra { color: #B81040; }
+:root[data-theme="dark"] .tf-dial-step-lbl.is-active.is-tier-ultra { color: #FF7B93; }
+.tf-dial-step-lbl.is-active.is-tier-persistent { color: #8A0E38; }
+:root[data-theme="dark"] .tf-dial-step-lbl.is-active.is-tier-persistent { color: #FFA89B; }
+
+/* Inline vertical model picker list */
+.tf-dial-models {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tf-dial-models-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.tf-dial-back {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 4px 6px;
+  border-radius: 6px;
+  color: var(--ink);
+  font: 600 13px/18px var(--font-sans);
+}
+.tf-dial-back:hover { background: var(--hover); }
+.tf-dial-model-items {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.tf-dial-model-item {
+  appearance: none;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  padding: 9px 11px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  column-gap: 10px;
+  align-items: center;
+  text-align: left;
+  transition: background 120ms var(--ease-out), border-color 120ms var(--ease-out);
+}
+.tf-dial-model-item:hover {
+  background: var(--hover);
+}
+.tf-dial-model-item.is-selected {
+  background: var(--selected);
+  border-color: var(--line-strong);
+}
+.tf-dial-model-name {
+  grid-column: 1;
+  font: 500 13.5px/18px var(--font-sans);
+  color: var(--ink);
+}
+.tf-dial-model-slug {
+  grid-column: 1;
+  font-size: 10.5px;
+  line-height: 14px;
+  color: var(--ink2);
+}
+.tf-dial-model-chk {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  color: #CF1041;
+}
+
+/* Compact metadata footer inside dial card */
+.tf-dial-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+}
+.tf-dial-meta-row {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+.tf-dial-meta-row .k {
+  color: var(--ink2);
+}
+.tf-dial-meta-row .tf-field {
+  min-height: 28px;
+  padding: 4px 8px;
+  font-size: 12px;
+}
+.tf-dial-meta-row.is-top {
+  align-items: start;
+}
+.tf-dial-meta-row.is-top .k {
+  padding-top: 6px;
+}
+.tf-dial-meta-row textarea.tf-field {
+  min-height: 48px;
+  padding: 6px 8px;
+  resize: vertical;
+  line-height: 1.35;
+  font-family: inherit;
+}
+
+.nc-mode-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-size: 10.5px;
+  font-weight: 500;
+  border: 1px solid var(--line);
+  color: var(--ink2);
+  background: var(--side);
+}
+.nc-mode-pill.is-teamup {
+  border-color: rgba(207, 16, 65, 0.45);
+  color: #CF1041;
+}
+:root[data-theme="dark"] .nc-mode-pill.is-teamup {
+  color: #FFA89B;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tf-dial-star,
+  .tf-dial-burst i {
+    animation: none !important;
+  }
+}
+
+.nc-access { gap: 16px; }
+.nc-access button { font: 400 12.5px/18px var(--font-sans); }
+.nc-auth {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--ink);
+}
+.nc-auth .tf-dot { transform: translateY(-1px); }
+.nc-make-lead {
+  margin-top: 4px;
+  width: 100%;
+}
+
+/* ---- Message field ---- */
+.nc-composer {
+  width: 640px;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--field);
+  transition: border-color 120ms var(--ease-out), opacity 120ms var(--ease-out);
+}
+.nc-composer:focus-within { border-color: var(--line-strong); }
+.nc-composer.is-busy { opacity: 0.6; }
+.nc-input {
+  width: 100%;
+  min-height: 68px;
+  padding: 18px 20px 8px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 400 15px/22px var(--font-sans);
+  resize: none;
+  outline: none;
+}
+.nc-input:focus-visible { outline: none; }
+.nc-input::placeholder { color: var(--ink2); }
+.nc-foot {
+  height: 48px;
+  padding: 0 12px 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.nc-foot-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--ink2);
+}
+.nc-repo,
+.nc-branch {
+  appearance: none;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink2);
+  font: 400 11px/14px var(--font-mono);
+  padding: 5px 6px;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nc-repo:hover,
+.nc-branch:hover {
+  color: var(--ink);
+  background: var(--hover);
+}
+.nc-warn { color: var(--brass); }
+.nc-foot-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.nc-foot-right .tf-send { margin-left: 4px; }
+.tf-iconbtn.is-set {
+  color: var(--ink);
+  background: var(--selected);
+}
+
+/* ---- Capture squares and notes ---- */
+.nc-under {
+  width: 640px;
+  max-width: 100%;
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--ink2);
+}
+.nc-under-gap { flex: 1; }
+.nc-capture { position: relative; }
+.nc-capture-btn {
+  appearance: none;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink2);
+  font: 400 11px/14px var(--font-sans);
+  padding: 6px 8px 6px 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.nc-capture-btn:hover,
+.nc-capture-btn[aria-expanded="true"] { color: var(--ink); }
+.nc-tiers {
+  display: inline-flex;
+  gap: 4px;
+}
+.nc-tiers i {
+  width: 8px;
+  height: 8px;
+  border-radius: 1.5px;
+  display: block;
+}
+.nc-tiers i.is-on { background: var(--jade); }
+.nc-tiers i.is-off { box-shadow: inset 0 0 0 1.5px var(--brass); }
+.nc-tiers i.is-unknown { box-shadow: inset 0 0 0 1.5px var(--ink3); }
+.nc-capture-pop {
+  bottom: calc(100% + 6px);
+  left: 0;
+  width: 440px;
+  max-width: calc(100vw - 48px);
+  max-height: min(68vh, 520px);
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: var(--ink);
+}
+@media (max-width: 720px) {
+  .nc-capture-pop {
+    top: calc(100% + 6px);
+    bottom: auto;
+    width: min(320px, calc(100vw - 72px));
+    max-width: calc(100vw - 72px);
+    max-height: min(48vh, 400px);
+  }
+}
+.nc-capture-pop .tf-popover-title { margin: 0; }
+.nc-tier-row,
+.nc-pt {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+.nc-tier-row .nc-tiers { padding-top: 5px; }
+.nc-tier-name {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--ink);
+}
+.nc-tier-name .mono { font-size: 11px; }
+.nc-tier-detail {
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--ink2);
+  overflow-wrap: anywhere;
+}
+.nc-pt {
+  grid-template-columns: 28px minmax(0, 1fr);
+  padding-top: 10px;
+  box-shadow: inset 0 1px 0 var(--line);
+}
+.nc-switch {
+  appearance: none;
+  width: 28px;
+  height: 16px;
+  margin-top: 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: var(--line-strong);
+  position: relative;
+  transition: background 140ms var(--ease-out);
+}
+.nc-switch i {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--pane);
+  transition: transform 140ms var(--ease-out);
+}
+.nc-switch.is-on { background: var(--jade); }
+.nc-switch.is-on i { transform: translateX(12px); }
+.nc-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  line-height: 14px;
+}
+.nc-spin { animation: nc-spin 0.9s linear infinite; }
+@keyframes nc-spin {
+  to { transform: rotate(360deg); }
+}
+
+.nc-notes {
+  width: 640px;
+  max-width: 100%;
+  margin-top: 10px;
+  min-height: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.nc-note {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--ink2);
+}
+.nc-note.is-error { color: var(--crimson); }
+.nc-note.is-warn { color: var(--brass); }
+
+/* ---- Optional tools note ---- */
+.nc-prereq {
+  width: 640px;
+  max-width: 100%;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--ink2);
+  font-size: 13px;
+  line-height: 18px;
+}
+.nc-prereq ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.nc-prereq code {
+  font-family: var(--font-code);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.nc-prereq-foot {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+.nc-prereq-foot .tf-link:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Narrow screens: the repository row and the action row each take a line. */
+@media (max-width: 520px) {
+  .nc-foot {
+    height: auto;
+    min-height: 48px;
+    padding-top: 6px;
+    padding-bottom: 6px;
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+  .nc-foot-right { margin-left: auto; }
+}
+
+/* ---- Launch context sheet ---- */
+.nc-context { width: min(600px, 100%); }
+.nc-context .tf-kv {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+}
+.nc-context-msg {
+  margin-top: 14px;
+  padding-top: 12px;
+  box-shadow: inset 0 1px 0 var(--line);
+  font-size: 13px;
+  line-height: 18px;
+}
+.nc-context-msg pre {
+  margin: 6px 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 11px;
+  line-height: 16px;
+  max-height: 40vh;
+  overflow-y: auto;
+}
+.nc-context-foot {
+  margin: 12px 0 0;
+  font-size: 11px;
+  line-height: 16px;
+}
+
+@media (max-width: 860px) {
+  .nc { padding: 20px 12px 48px; justify-content: flex-start; }
+  .nc-stage { gap: 4px; position: relative; }
+  .nc-slot { width: 96px; }
+  .nc-mascot { width: 96px; height: 96px; }
+  .nc-disc { width: 80px; height: 80px; }
+  .nc-disc img { width: 64px; height: 64px; }
+  .nc-slash { left: 12px; right: 12px; }
+  .tf-dial-card { width: min(348px, calc(100vw - 24px)); }
+}
+@media (max-width: 720px) {
+  .nc-slot { position: static; width: 82px; }
+  .nc-mascot { width: 82px; height: 82px; }
+  .nc-disc { width: 68px; height: 68px; }
+  .nc-disc img { width: 54px; height: 54px; }
+  .tf-dial-card {
+    position: fixed;
+    top: 204px;
+    left: 50%;
+    width: min(348px, calc(100vw - 24px));
+    z-index: 60;
+  }
+}

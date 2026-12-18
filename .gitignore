@@ -1,0 +1,7 @@
+warehouse/
+state/*.tmp
+__pycache__/
+corpus-staging/
+node_modules/
+v2/inspector/dist/
+.venv/

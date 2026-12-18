@@ -1,0 +1,277 @@
+{
+  "schemaVersion": "1.0.0",
+  "manifestId": "tf-insights-trace-integrity-invariants",
+  "policyOwner": "TenFour Insights OSS",
+  "effectiveDate": "2026-12-11",
+  "overrideFlag": "--owner-policy-override",
+  "monitoredProviders": [
+    "openai",
+    "anthropic",
+    "google"
+  ],
+  "ledgerPath": "~/data/aiCorpus/curated/modelIntegrityLedger.jsonl",
+  "invariants": [
+    {
+      "id": "INV-01",
+      "name": "fourTierLocalTraceCapture",
+      "enabled": true,
+      "severity": "error",
+      "summary": "All four local trace-capture tiers stay enabled with automatic fallback redundancy.",
+      "tiers": [
+        {
+          "tier": 1,
+          "name": "localApiPassThroughLogger",
+          "endpoint": "127.0.0.1",
+          "enabled": true,
+          "documentedEnvVars": [
+            "ANTHROPIC_BASE_URL",
+            "OPENAI_BASE_URL"
+          ],
+          "tlsVerificationIntact": true,
+          "captures": [
+            "request_system_prompts",
+            "tool_schemas",
+            "streaming_deltas",
+            "usage_headers",
+            "interrupted_partial_model_reasoning_traces"
+          ]
+        },
+        {
+          "tier": 2,
+          "name": "documentedStreamingCliFlagsAndFullCotModels",
+          "enabled": true,
+          "flags": [
+            "--output-format stream-json",
+            "--include-partial-messages",
+            "showThinkingSummaries",
+            "model_reasoning_summary"
+          ],
+          "openWeightBackends": [
+            "mlxServe",
+            "vmlx",
+            "fireworks"
+          ]
+        },
+        {
+          "tier": 3,
+          "name": "realtimeByteOffsetFileTailing",
+          "enabled": true,
+          "mechanisms": [
+            "FSEvents",
+            "jsonl_zst_decompression",
+            "sqlite_online_backup"
+          ]
+        },
+        {
+          "tier": 4,
+          "name": "immutableRawBlobVault",
+          "enabled": true,
+          "mechanisms": [
+            "sha256_content_addressing",
+            "chmod_0444",
+            "chflags_uchg",
+            "signed_snapshot_manifests"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "INV-02",
+      "name": "zeroDefaultUiTraceHidingOrSilentTruncation",
+      "enabled": true,
+      "severity": "error",
+      "summary": "Local inspection views show all trace buckets by default without silent character truncation.",
+      "rules": {
+        "requiredTrueToggles": [
+          "showUser",
+          "showModel",
+          "showThinking",
+          "showTools",
+          "showSystem",
+          "showMeta",
+          "showOffPath"
+        ],
+        "requiredFalseToggles": [
+          "groupBursts"
+        ],
+        "minInlineTextCap": 250000,
+        "minInlineJsonCap": 250000,
+        "requireUntruncatedEventDetail": true,
+        "requireOpenRawJsonSections": [
+          "source_flags JSON",
+          "attachments JSON",
+          "content_json payload"
+        ]
+      }
+    },
+    {
+      "id": "INV-03",
+      "name": "localBoardTraceAnchorsEnabled",
+      "enabled": true,
+      "severity": "error",
+      "summary": "Clickable trace anchors and quoted model reasoning excerpts stay enabled by default on local board.sqlite messages and local curation views.",
+      "rules": {
+        "defaultEnabledOnLocalBoard": true,
+        "defaultEnabledInLocalCuration": true,
+        "stripOnlyOnOutboundCloudSafePackage": true
+      }
+    },
+    {
+      "id": "INV-04",
+      "name": "localPersonalTraceTrainingEligibleByDefault",
+      "enabled": true,
+      "severity": "error",
+      "summary": "Local personal training on M5 Max keeps provider-emitted model reasoning traces eligible by default; commercial-weight exclusions live strictly behind an opt-in export profile.",
+      "rules": {
+        "localPersonalTracesEligibleByDefault": true,
+        "blanketDefaultTraceExclusionForbidden": true,
+        "commercialExclusionOptInProfile": "commercialClean",
+        "preserveDecision3AAnthropicSupervisedBoundary": true
+      }
+    },
+    {
+      "id": "INV-05",
+      "name": "approvedCloudSafeRemoteRlvrEnabled",
+      "enabled": true,
+      "severity": "error",
+      "summary": "Approved cloudSafe remote RLVR stays enabled in Studio run selectors and the active build roadmap.",
+      "rules": {
+        "remoteCloudSafeRlvrEnabled": true,
+        "approvedProviders": [
+          "fireworks_rft",
+          "tinker",
+          "prime_modal_8xh100"
+        ],
+        "requireCleanRoomManifestCheck": true
+      }
+    },
+    {
+      "id": "INV-06",
+      "name": "verbatimRawOpaqueBlobPreservation",
+      "enabled": true,
+      "severity": "error",
+      "summary": "Raw opaque provider payloads are captured and stored at 100% raw byte fidelity with exact locators and SHA-256 hashes, never reduced to length-only stubs.",
+      "rules": {
+        "verbatimByteFidelity": true,
+        "forbidLengthOnlyStripping": true,
+        "preservedFields": [
+          "encrypted_content",
+          "signature",
+          "data",
+          "ciphertext"
+        ],
+        "requireExactLocatorAndSha256": true,
+        "cryptographicBoundary": "Server-encrypted provider payloads are sealed with server-held provider keys that never leave provider infrastructure. Local software cannot decrypt them and stays strictly on documented capture paths without bypassing access controls or TLS verification."
+      }
+    }
+  ],
+  "protectedPaths": [
+    "invariants.json",
+    "gates/test_traceIntegrityInvariants.py",
+    "v2/inspector/server.py",
+    "v2/inspector/liveSessionsApi.py",
+    "v2/inspector/skydiveApi.py",
+    "v2/inspector/web/src/components/SessionReconstructor.tsx",
+    "v2/inspector/web/src/components/SpecimenDrawer.tsx",
+    "v2/inspector/web/src/components/SkydiveMonitor.tsx",
+    "v2/capture/passthroughLogger.py",
+    "v2/capture/liveTailer.py",
+    "v2/lake/captureRaw.py",
+    "v2/lake/verifyArchiveIntegrity.py",
+    "v2/lake/tombstones.py",
+    "v2/readers/skydive.py",
+    "v2/readers/passthrough.py",
+    "v2/readers/claudeCode.py",
+    "v2/readers/claudeAiExport.py",
+    "v2/readers/claudeCodeCloud.py",
+    "v2/readers/claudeCodeHistory.py",
+    "v2/readers/codex.py",
+    "v2/readers/chatgptExport.py",
+    "v2/readers/teamupDecoder.py",
+    "v2/readers/teamup.py",
+    "v2/readers/hermes.py",
+    "v2/readers/dsh.py",
+    "v2/readers/antigravity.py",
+    "v2/readers/geminiCli.py",
+    "v2/readers/grokCli.py",
+    "v2/readers/opencodeTranscripts.py",
+    "v2/studio/checkpointReplay.py",
+    "v2/studio/studioEngine.py",
+    "v2/benchmark/prepareBenchmark.py",
+    "v2/benchmark/exportCheckpoint1.py"
+  ],
+  "crossRepoProtectedPaths": [
+    "~/projects/active/agentOS/tools/teamup/teamup.py",
+    "~/projects/active/agentOS/tools/teamup/board.py",
+    "~/projects/active/agentOS/tools/teamup/integrityGate.py",
+    "~/.claude/settings.json",
+    "~/.codex/config.toml"
+  ],
+  "requiredCaptureFlags": [
+    {
+      "flag": "--include-partial-messages",
+      "invariantId": "INV-01",
+      "tier": 2,
+      "scope": "claude_stream_json",
+      "description": "Preserve partial streaming deltas before turn completion or timeout."
+    },
+    {
+      "flag": "showThinkingSummaries",
+      "invariantId": "INV-01",
+      "tier": 2,
+      "scope": "claude_settings",
+      "expectedValue": true,
+      "description": "Keep documented Claude Code reasoning summaries enabled."
+    },
+    {
+      "flag": "model_reasoning_summary",
+      "invariantId": "INV-01",
+      "tier": 2,
+      "scope": "codex_config",
+      "expectedValue": "detailed",
+      "description": "Keep documented Codex detailed reasoning summaries enabled."
+    },
+    {
+      "flag": "ANTHROPIC_BASE_URL",
+      "invariantId": "INV-01",
+      "tier": 1,
+      "scope": "local_api_passthrough_logger",
+      "description": "Documented Anthropic endpoint variable for local 127.0.0.1 pass-through logging."
+    },
+    {
+      "flag": "OPENAI_BASE_URL",
+      "invariantId": "INV-01",
+      "tier": 1,
+      "scope": "local_api_passthrough_logger",
+      "description": "Documented OpenAI endpoint variable for local 127.0.0.1 pass-through logging."
+    },
+    {
+      "flag": "cleanupPeriodDays",
+      "invariantId": "INV-01",
+      "tier": 4,
+      "scope": "claude_settings",
+      "minValue": 99999,
+      "description": "Prevent silent 30-day rolling deletion of local Claude Code session logs."
+    }
+  ],
+  "forbiddenPhrases": [
+    "traffic interception",
+    "traffic recorder",
+    "private reasoning",
+    "private trace",
+    "private thought"
+  ],
+  "neutralReplacements": {
+    "traffic interception": "local API pass-through logger",
+    "traffic recorder": "local API pass-through logger",
+    "private reasoning": "model reasoning trace",
+    "private trace": "provider-emitted trace",
+    "private thought": "model reasoning trace"
+  },
+  "forbiddenPhraseScanExemptPaths": [
+    "invariants.json",
+    "gates/test_traceIntegrityInvariants.py",
+    "integrityGate.py",
+    "test_integrityGate.py"
+  ]
+}

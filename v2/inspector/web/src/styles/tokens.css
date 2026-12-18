@@ -1,0 +1,476 @@
+/*
+ * TF Insights visual tokens.
+ * Type: Söhne Buch 400 for text, Kräftig 500 for the selected item and headings,
+ *       Leicht 300 at 44px hero figures only, Söhne Mono for numerals and identifiers.
+ * Sizes: 11, 13, 15, 22, 44.
+ * Grounds are opaque in both themes. Provider colours draw on the black chart stage,
+ * on mascot discs, and on 8x16 chips only.
+ */
+
+@font-face {
+  font-family: "Sohne";
+  src: url("/fonts/soehneLeicht.woff2") format("woff2");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Sohne";
+  src: url("/fonts/soehneBuch.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Sohne";
+  src: url("/fonts/soehneKraftig.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Sohne";
+  src: url("/fonts/soehneHalbfett.woff2") format("woff2");
+  font-weight: 600 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Numerals and numeric delimiters only: letters in a .num run stay in Söhne. */
+@font-face {
+  font-family: "SohneNum";
+  src: url("/fonts/soehneMonoBuch.woff2") format("woff2");
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0030-0039, U+002C, U+002E, U+003A, U+0023, U+002D, U+002F, U+0025;
+}
+
+/* Full Söhne Mono for identifiers: model slugs, repo and branch names, axis captions. */
+@font-face {
+  font-family: "SohneMono";
+  src: url("/fonts/soehneMonoBuch.woff2") format("woff2");
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+
+  /* TenFour v1.1 brand red */
+  --tf-red: #CF1041;
+  --tf: #CF1041;
+
+  /* Light-calibrated provider chart colours (bright paper ground: crisp >= 4.5:1 contrast). */
+  --claude: #C85A36;
+  --codex: #5667E0;
+  --gemini: #179A74;
+  --hermes: #1A1F28;
+  --hermes-muted: #5A6270;
+  --other: #7A8394;
+
+  /* Assigned full-tile brand fills (used on provider session/thread/agent tiles in both themes). */
+  --fill-claude: #DA7756;
+  --fill-codex: #8E9EFB;
+  --fill-gemini: #8DFFD9;
+  --fill-hermes: #16181D;
+  --fill-hermes-ink: #FFFFFF;
+  --fill-hermes-muted: rgba(255, 255, 255, 0.74);
+  --fill-hermes-chip-bg: rgba(255, 255, 255, 0.14);
+  --fill-hermes-chip-border: rgba(255, 255, 255, 0.28);
+  --fill-other: #E4E6EB;
+  --fill-other-ink: #16181D;
+  --fill-other-muted: rgba(22, 24, 29, 0.68);
+  --fill-other-chip-bg: rgba(22, 24, 29, 0.08);
+  --fill-other-chip-border: rgba(22, 24, 29, 0.20);
+
+  /* TenFour Labs v1.1 trace event unit fills (Light mode: distinct high-contrast surfaces, >= 8:1 ink). */
+  --ev-prompt-bg: #FDE6EC;
+  --ev-prompt-head: #F6CCD7;
+  --ev-prompt-border: #CF1041;
+  --ev-prompt-badge-bg: #CF1041;
+  --ev-prompt-badge-ink: #FFFFFF;
+  --ev-prompt-ink: #1F050C;
+  --ev-prompt-ink2: #6E1630;
+
+  --ev-reply-bg: #FFFFFF;
+  --ev-reply-head: #EFEFF3;
+  --ev-reply-border: #B8BDC7;
+  --ev-reply-badge-bg: #16181D;
+  --ev-reply-badge-ink: #FFFFFF;
+  --ev-reply-ink: #000000;
+  --ev-reply-ink2: #4F5258;
+
+  --ev-thinking-bg: #FFECE8;
+  --ev-thinking-head: #FFD7CE;
+  --ev-thinking-border: #DF7E70;
+  --ev-thinking-badge-bg: #B84738;
+  --ev-thinking-badge-ink: #FFFFFF;
+  --ev-thinking-ink: #260E0B;
+  --ev-thinking-ink2: #702A20;
+
+  --ev-tool-call-bg: #E1F4ED;
+  --ev-tool-call-head: #C6E8DC;
+  --ev-tool-call-border: #4E9F86;
+  --ev-tool-call-badge-bg: #2B574A;
+  --ev-tool-call-badge-ink: #FFFFFF;
+  --ev-tool-call-ink: #0E261F;
+  --ev-tool-call-ink2: #224E41;
+
+  --ev-tool-result-bg: #E7ECF4;
+  --ev-tool-result-head: #D5DFEC;
+  --ev-tool-result-border: #7A889E;
+  --ev-tool-result-badge-bg: #434D5E;
+  --ev-tool-result-badge-ink: #FFFFFF;
+  --ev-tool-result-ink: #121822;
+  --ev-tool-result-ink2: #3A4557;
+
+  --ev-system-bg: #FCF0DF;
+  --ev-system-head: #F4DCBC;
+  --ev-system-border: #C58D4E;
+  --ev-system-badge-bg: #7B5D3C;
+  --ev-system-badge-ink: #FFFFFF;
+  --ev-system-ink: #261A0A;
+  --ev-system-ink2: #694C2B;
+
+  --ev-meta-bg: #EFEAF6;
+  --ev-meta-head: #DFD5EC;
+  --ev-meta-border: #8E7CA6;
+  --ev-meta-badge-bg: #4D3F61;
+  --ev-meta-badge-ink: #FFFFFF;
+  --ev-meta-ink: #1C1626;
+  --ev-meta-ink2: #4F4263;
+
+  /* Typography */
+  --font-sans: "Sohne", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-num: "SohneNum", "Sohne", -apple-system, sans-serif;
+  --font-mono: "SohneMono", "SF Mono", ui-monospace, Menlo, monospace;
+  --font-code: "SF Mono", ui-monospace, Menlo, Monaco, monospace;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* Radii: 6 controls, 8 inputs, 10 to 12 floating menus and the composer. */
+  --r-xs: 6px;
+  --r-sm: 8px;
+  --r-md: 10px;
+  --r-lg: 12px;
+  --r-pill: 999px;
+
+  /* Frame geometry */
+  --bar-h: 52px;
+  --side-w: 184px;
+  --dock-h: 56px;
+  --drawer-w: 480px;
+
+  /* Light canvas (Halluminate airy alabaster paper). */
+  --pane: #FFFFFF;
+  --side: #F5F7FA;
+  --field: #FFFFFF;
+  --raised: #FFFFFF;
+  --ink: #11141A;
+  --ink2: #4B5565;
+  --ink3: #7A8394;
+  --line: rgba(17, 20, 26, 0.09);
+  --line-strong: rgba(17, 20, 26, 0.22);
+  --hover: rgba(17, 20, 26, 0.04);
+  --selected: rgba(17, 20, 26, 0.075);
+  --edge: rgba(17, 20, 26, 0.34);
+  --jade: #16795A;
+  --brass: #9A6700;
+  --crimson: #B41236;
+  --shadow-menu: 0 8px 24px rgba(17, 20, 26, 0.10);
+
+  /* Chart stage swaps cleanly with theme: serene alabaster paper in Light mode, pure #000000 in Dark mode. */
+  --stage: #F7F8FA;
+  --stage-ink: #11141A;
+  --stage-ink2: #4B5565;
+  --stage-ink3: #7A8394;
+  --stage-line: rgba(17, 20, 26, 0.10);
+  --stage-line-strong: rgba(17, 20, 26, 0.24);
+  --stage-dim: rgba(247, 248, 250, 0.72);
+  --stage-sel-border: rgba(17, 20, 26, 0.65);
+  --stage-sel-fill: rgba(17, 20, 26, 0.04);
+  --stage-hatch: rgba(17, 20, 26, 0.16);
+
+  /* Names used by the older component styles. They resolve to the tokens above. */
+  --tf-crimson: var(--crimson);
+  --tf-coral: #FFA89B;
+  --tf-carbon: #16181D;
+  --tf-jade: var(--jade);
+  --tf-jade-dark: var(--jade);
+  --tf-brass: var(--brass);
+  --tf-brass-dark: var(--brass);
+
+  --bg-canvas: var(--pane);
+  --bg-surface: var(--pane);
+  --bg-surface-glass: var(--pane);
+  --bg-subtle: var(--hover);
+  --bg-hover: var(--selected);
+  --bg-code: var(--side);
+
+  --ink-primary: var(--ink);
+  --ink-secondary: var(--ink2);
+  --ink-muted: var(--ink2);
+
+  --border-hairline: var(--line);
+  --border-strong: var(--line-strong);
+  --border-focus: var(--tf-red);
+
+  --jade-bg: transparent;
+  --jade-border: var(--line);
+  --jade-ink: var(--jade);
+
+  --brass-bg: transparent;
+  --brass-border: var(--line);
+  --brass-ink: var(--brass);
+
+  --crimson-bg: transparent;
+  --crimson-border: var(--line);
+  --crimson-ink: var(--crimson);
+
+  --red-bg: transparent;
+  --red-border: var(--line);
+
+  /* Only floating menus, sheets, and tooltips cast a shadow. */
+  --shadow-float: var(--shadow-menu);
+  --shadow-card: none;
+  --shadow-card-hover: none;
+  --shadow-pill: none;
+  --shadow-carbon: none;
+  --shadow-red: none;
+  --shadow-drawer: none;
+  --shadow-tooltip: var(--shadow-menu);
+
+  --tooltip-bg: #16181D;
+  --tooltip-ink: #FFFFFF;
+  --tooltip-sub: #C9CED8;
+  --tooltip-meta: #A6ACB8;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Locked dark-mode provider accents on pitch-flat #000000 (poppy, never neon). */
+  --claude: #DA7756;
+  --codex: #8E9EFB;
+  --gemini: #8DFFD9;
+  --hermes: #FFFFFF;
+  --hermes-muted: #D4D4D8;
+  --other: #6C727D;
+
+  /* Dark mode full-tile brand fills: Hermes flips to crisp white, Other to TenFour Graphite. */
+  --fill-claude: #DA7756;
+  --fill-codex: #8E9EFB;
+  --fill-gemini: #8DFFD9;
+  --fill-hermes: #FFFFFF;
+  --fill-hermes-ink: #000000;
+  --fill-hermes-muted: rgba(0, 0, 0, 0.68);
+  --fill-hermes-chip-bg: rgba(0, 0, 0, 0.08);
+  --fill-hermes-chip-border: rgba(0, 0, 0, 0.22);
+  --fill-other: #2B2D30;
+  --fill-other-ink: #FFFFFF;
+  --fill-other-muted: rgba(255, 255, 255, 0.76);
+  --fill-other-chip-bg: rgba(255, 255, 255, 0.12);
+  --fill-other-chip-border: rgba(255, 255, 255, 0.26);
+
+  /* TenFour Labs v1.1 trace event unit fills (Dark mode: rich chromatic surfaces, zero wall-of-black). */
+  --ev-prompt-bg: #581126;
+  --ev-prompt-head: #731632;
+  --ev-prompt-border: #CF1041;
+  --ev-prompt-badge-bg: #CF1041;
+  --ev-prompt-badge-ink: #FFFFFF;
+  --ev-prompt-ink: #FFFFFF;
+  --ev-prompt-ink2: #FFD4DF;
+
+  --ev-reply-bg: #1E222B;
+  --ev-reply-head: #292F3B;
+  --ev-reply-border: #555D6E;
+  --ev-reply-badge-bg: #F4F4F6;
+  --ev-reply-badge-ink: #000000;
+  --ev-reply-ink: #FFFFFF;
+  --ev-reply-ink2: #C8CDD8;
+
+  --ev-thinking-bg: #472421;
+  --ev-thinking-head: #5C2F2B;
+  --ev-thinking-border: #D48074;
+  --ev-thinking-badge-bg: #FFA89B;
+  --ev-thinking-badge-ink: #1E0B09;
+  --ev-thinking-ink: #FFF5F3;
+  --ev-thinking-ink2: #FFD0C8;
+
+  --ev-tool-call-bg: #163B32;
+  --ev-tool-call-head: #1F5145;
+  --ev-tool-call-border: #4E9F86;
+  --ev-tool-call-badge-bg: #4E9F86;
+  --ev-tool-call-badge-ink: #041510;
+  --ev-tool-call-ink: #EFFBF7;
+  --ev-tool-call-ink2: #B4E5D5;
+
+  --ev-tool-result-bg: #232C3B;
+  --ev-tool-result-head: #2F3B4F;
+  --ev-tool-result-border: #6E7E98;
+  --ev-tool-result-badge-bg: #A9B8CF;
+  --ev-tool-result-badge-ink: #0B1018;
+  --ev-tool-result-ink: #F2F6FC;
+  --ev-tool-result-ink2: #C5D0E0;
+
+  --ev-system-bg: #42301B;
+  --ev-system-head: #584023;
+  --ev-system-border: #C49055;
+  --ev-system-badge-bg: #E0A96D;
+  --ev-system-badge-ink: #1C1206;
+  --ev-system-ink: #FFF7EC;
+  --ev-system-ink2: #F2D4B0;
+
+  --ev-meta-bg: #312B3B;
+  --ev-meta-head: #41384F;
+  --ev-meta-border: #7F6F96;
+  --ev-meta-badge-bg: #CBBCE0;
+  --ev-meta-badge-ink: #15101D;
+  --ev-meta-ink: #F6F2FC;
+  --ev-meta-ink2: #D4C9E6;
+
+  --pane: #000000;
+  --side: #0B0D11;
+  --field: #090B0E;
+  --raised: #14171D;
+  --ink: #FFFFFF;
+  --ink2: #A6ACB8;
+  --ink3: #6C727D;
+  --line: rgba(255, 255, 255, 0.12);
+  --line-strong: rgba(255, 255, 255, 0.28);
+  --hover: rgba(255, 255, 255, 0.06);
+  --selected: rgba(255, 255, 255, 0.11);
+  --edge: transparent;
+  --jade: #48C78E;
+  --brass: #E0A84B;
+  --crimson: #D93855;
+  --shadow-menu: 0 8px 28px rgba(0, 0, 0, 0.55);
+
+  --stage: #000000;
+  --stage-ink: #FFFFFF;
+  --stage-ink2: #A6ACB8;
+  --stage-ink3: #6C727D;
+  --stage-line: rgba(255, 255, 255, 0.12);
+  --stage-line-strong: rgba(255, 255, 255, 0.28);
+  --stage-dim: rgba(0, 0, 0, 0.66);
+  --stage-sel-border: rgba(255, 255, 255, 0.78);
+  --stage-sel-fill: rgba(255, 255, 255, 0.05);
+  --stage-hatch: #3A3D42;
+
+  --tooltip-bg: #1E2127;
+  --tooltip-ink: #FFFFFF;
+  --tooltip-sub: #C9CED8;
+  --tooltip-meta: #A6ACB8;
+}
+
+/* Chart stage inherits the active theme's stage tokens (Halluminate light paper vs OpenAI pitch black). */
+.tf-stage {
+  --pane: var(--stage);
+  --ink: var(--stage-ink);
+  --ink2: var(--stage-ink2);
+  --ink3: var(--stage-ink3);
+  --line: var(--stage-line);
+  --line-strong: var(--stage-line-strong);
+  background: var(--stage);
+  color: var(--stage-ink);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--pane);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 13px;
+  line-height: 18px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: normal;
+}
+
+/* Söhne Mono for numerals; letters in the same run stay proportional. */
+.num {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Söhne Mono for identifiers and 11px captions. */
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* SF Mono where literal code, raw JSON, or raw IDs need a code face. */
+.code-mono {
+  font-family: var(--font-code);
+}
+
+.muted {
+  color: var(--ink2);
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--tf-red);
+  outline-offset: 2px;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border-radius: 99px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ink3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

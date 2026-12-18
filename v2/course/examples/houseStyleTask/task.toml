@@ -1,0 +1,26 @@
+# Field names checked against Harbor's task configuration and separate-verifier pages on 2026-11-10.
+# Not yet run through the Harbor CLI: Docker was not running on the build machine.
+schema_version = "1.4"
+
+# The verifier runs in a fresh copy of the environment and receives only this file from the agent.
+artifacts = ["/app/update.md"]
+
+[task]
+name = "tenfour/house-style-status-update"
+description = "Write a short client status update that follows a written set of house style rules."
+
+[metadata]
+category = "writing"
+difficulty_explanation = "A format demonstration. Rules 1 to 3 and five facts are checked by program. Rule 4 and whether the update is true and sensible need a rubric and a judge model, which this task does not have yet."
+
+[verifier]
+timeout_sec = 60
+environment_mode = "separate"
+
+[agent]
+timeout_sec = 300
+user = "agent"
+
+[environment]
+cpus = 1
+memory_mb = 512

@@ -1,0 +1,939 @@
+/*
+ * Activity view. Classes use the act- prefix.
+ * One grid: a narrow head column on the pane ground beside a black chart stage.
+ * Each row pairs one headline figure with its chart. Nothing is boxed.
+ */
+
+.act-view {
+  display: flex;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  background: var(--pane);
+  color: var(--ink);
+  font: 400 13px/18px var(--font-sans);
+}
+
+.act-main {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  container-type: inline-size;
+  container-name: act-main;
+}
+
+.act-grid {
+  --act-head-w: 224px;
+  display: grid;
+  grid-template-columns: var(--act-head-w) minmax(0, 1fr);
+  grid-template-rows:
+    minmax(184px, 1.7fr)
+    minmax(176px, 1.7fr)
+    minmax(108px, 1fr)
+    minmax(84px, 0.8fr)
+    minmax(56px, 0.5fr);
+  min-height: 100%;
+  /* One continuous chart stage beside the head column — follows Halluminate light paper or OpenAI pitch black. */
+  background: linear-gradient(to right, var(--pane) 0 var(--act-head-w), var(--stage) var(--act-head-w));
+}
+
+.act-grid.is-blank {
+  grid-template-rows: minmax(0, 1fr);
+}
+
+/* ----- Head column --------------------------------------------------------------------- */
+
+.act-headcell {
+  min-width: 0;
+  padding: 14px 24px;
+}
+
+.act-head {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: inset -1px 0 0 var(--line), inset 0 -1px 0 var(--line);
+  transition: background 120ms var(--ease-out), box-shadow 120ms var(--ease-out);
+}
+.act-head:hover,
+.act-head:focus-visible {
+  background: var(--hover);
+  box-shadow: inset 2px 0 0 var(--tf-red), inset -1px 0 0 var(--line), inset 0 -1px 0 var(--line);
+}
+
+.act-head:focus-visible {
+  outline-offset: -4px;
+}
+
+.act-grid > .act-headcell:first-child,
+.act-grid > .act-chart-first {
+  padding-top: 44px;
+}
+
+.act-lbl {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  margin-bottom: 6px;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--ink2);
+  transition: color 120ms var(--ease-out);
+}
+
+.act-inspect-cue {
+  margin-left: auto;
+  font-size: 10.5px;
+  color: var(--ink3);
+  opacity: 0.45;
+  transition: opacity 120ms var(--ease-out), color 120ms var(--ease-out), transform 120ms var(--ease-out);
+}
+.act-head:hover .act-inspect-cue,
+.act-head:focus-visible .act-inspect-cue {
+  opacity: 1;
+  color: var(--ink);
+  transform: translateX(1px);
+}
+
+.act-head:hover .act-lbl,
+.act-head:focus-visible .act-lbl {
+  color: var(--ink);
+}
+
+.act-fig-hero {
+  display: block;
+  font: 300 44px/48px var(--font-sans);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.act-fig {
+  display: block;
+  font: 400 22px/28px var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.act-subbar {
+  display: block;
+  width: 160px;
+  max-width: 100%;
+  height: 4px;
+  margin-top: 12px;
+  border-radius: 2px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.act-subbar > i {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+}
+
+.act-sub {
+  display: block;
+  margin-top: 6px;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--ink2);
+  white-space: nowrap;
+}
+
+/* ----- Chart stage --------------------------------------------------------------------- */
+
+.act-chart {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  padding: 14px 32px;
+  display: flex;
+  flex-direction: column;
+}
+
+.act-controls {
+  position: absolute;
+  top: 8px;
+  right: 24px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.act-controls .tf-seg {
+  margin-right: 4px;
+}
+
+.act-flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--ink2);
+  border-radius: 4px;
+}
+
+.act-spin {
+  animation: act-spin 900ms linear infinite;
+}
+
+@keyframes act-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.act-inline-note {
+  position: absolute;
+  top: 14px;
+  left: 32px;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--ink2);
+}
+
+.act-empty {
+  margin: auto 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--ink2);
+}
+
+.act-retry {
+  margin-top: 12px;
+}
+
+.act-grid.is-loading .act-chart > :not(.act-controls) {
+  opacity: 0.55;
+  transition: opacity 160ms var(--ease-out);
+}
+
+/* Day columns shared by the focus bars and the coverage bars, so the two charts line up. */
+.act-cols {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--act-cols, 7), minmax(0, 1fr));
+  column-gap: var(--act-col-gap, 18px);
+}
+
+.act-cols.has-earlier {
+  grid-template-columns: 44px repeat(var(--act-cols, 7), minmax(0, 1fr));
+}
+
+.act-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  min-height: 0;
+}
+
+.act-plot {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: block;
+}
+
+.act-day {
+  display: block;
+  height: 14px;
+  margin-top: 8px;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--ink2);
+  white-space: nowrap;
+}
+
+.act-day.is-empty {
+  color: #848B98;
+}
+
+.act-live-readout {
+  position: absolute;
+  top: 13px;
+  left: 32px;
+  right: 260px;
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--ink2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.act-col-btn {
+  appearance: none;
+  border: 0;
+  padding: 2px 2px 0;
+  border-radius: 5px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  transition: background 110ms var(--ease-out);
+}
+.act-col-btn.has-data {
+  cursor: pointer;
+}
+.act-col-btn.is-blank-day {
+  cursor: default;
+}
+.act-col-btn.has-data:hover,
+.act-col-btn.has-data.is-hovered,
+.act-col-btn.has-data:focus-visible {
+  background: var(--hover);
+}
+.act-col-btn.has-data:hover .act-day,
+.act-col-btn.has-data.is-hovered .act-day {
+  color: var(--ink);
+}
+
+.act-focus-bar {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: min(56px, 100%);
+  transform: translateX(-50%);
+  border-radius: 2px 2px 0 0;
+  background: var(--ink);
+  transition: background 110ms var(--ease-out), transform 110ms var(--ease-out);
+}
+.act-col-btn.has-data:hover .act-focus-bar,
+.act-col-btn.has-data.is-hovered .act-focus-bar {
+  background: var(--claude);
+  transform: translateX(-50%) scaleY(1.03);
+  transform-origin: bottom center;
+}
+
+/* Coverage: total bar, encrypted-kept bar, then individually hoverable/clickable day columns. */
+.act-cov {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 6px;
+}
+
+.act-cov-toprow {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.act-cov-bars-btn {
+  appearance: none;
+  border: 0;
+  padding: 2px 0;
+  background: transparent;
+  width: 100%;
+  cursor: pointer;
+  text-align: left;
+  transition: opacity 110ms var(--ease-out);
+}
+.act-cov-bars-btn:hover {
+  opacity: 0.85;
+}
+
+.act-cov-readout {
+  font-size: 11px;
+  line-height: 15px;
+  color: var(--ink2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.act-cov-total {
+  display: block;
+  flex-shrink: 0;
+  width: 100%;
+  height: 12px;
+  border: 1px solid color-mix(in srgb, var(--codex) 55%, transparent);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.act-cov-total > i {
+  display: block;
+  height: 100%;
+  background: var(--codex);
+}
+
+.act-cov-enc {
+  display: block;
+  flex-shrink: 0;
+  width: 100%;
+  height: 4px;
+  margin-top: 8px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--jade) 22%, transparent);
+  overflow: hidden;
+}
+
+.act-cov-enc > i {
+  display: block;
+  height: 100%;
+  background: var(--jade);
+}
+
+.act-cov > .act-cols {
+  margin-top: 14px;
+}
+
+.act-cov-box {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: min(56px, 100%);
+  transform: translateX(-50%);
+  border: 1px solid color-mix(in srgb, var(--codex) 65%, transparent);
+  border-radius: 2px 2px 0 0;
+  overflow: hidden;
+  transition: border-color 110ms var(--ease-out), transform 110ms var(--ease-out);
+}
+.act-col-btn.has-data:hover .act-cov-box,
+.act-col-btn.has-data.is-hovered .act-cov-box {
+  border-color: var(--ink);
+  transform: translateX(-50%) scaleY(1.03);
+  transform-origin: bottom center;
+}
+
+.act-cov-box > i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: block;
+  background: var(--codex);
+}
+
+.act-cov-box.is-earlier {
+  border-style: dashed;
+}
+
+/* Agents waiting: p50 to p90 on a log axis from 1 s to 8 h. */
+.act-wait {
+  justify-content: center;
+  gap: 10px;
+}
+
+.act-wait-row {
+  appearance: none;
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr) 150px;
+  align-items: center;
+  column-gap: 14px;
+  width: 100%;
+  padding: 4px 6px;
+  margin: 0 -6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 110ms var(--ease-out);
+}
+.act-wait-row:hover,
+.act-wait-row.is-hovered {
+  background: var(--hover);
+}
+.act-wait-row:hover .act-wait-dot,
+.act-wait-row.is-hovered .act-wait-dot {
+  transform: scale(1.25);
+}
+.act-wait-val {
+  font-size: 10.5px;
+  color: var(--ink2);
+  text-align: right;
+  white-space: nowrap;
+}
+.act-wait-row:hover .act-wait-val,
+.act-wait-row.is-hovered .act-wait-val {
+  color: var(--ink);
+}
+
+.act-wait-lbl {
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--ink2);
+  white-space: nowrap;
+}
+
+.act-wait-row:hover .act-wait-lbl {
+  color: var(--ink);
+}
+
+.act-wait-track {
+  position: relative;
+  display: block;
+  height: 18px;
+}
+
+.act-wait-track::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: var(--line);
+}
+
+.act-wait-span {
+  position: absolute;
+  top: 50%;
+  height: 3px;
+  margin-top: -1.5px;
+  border-radius: 2px;
+  background: var(--ink);
+}
+
+.act-wait-dot {
+  position: absolute;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.act-wait-dot.is-p90 {
+  background: var(--pane);
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+.act-wait-unknown {
+  position: relative;
+  padding-right: 8px;
+  font-size: 11px;
+  line-height: 18px;
+  color: var(--ink2);
+  background: var(--pane);
+}
+
+.act-wait-axis {
+  position: relative;
+  height: 14px;
+  margin-left: 98px;
+  margin-right: 164px;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--ink3);
+}
+
+.act-wait-axis > span {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.act-wait-axis > span.is-first {
+  transform: none;
+}
+
+.act-wait-axis > span.is-last {
+  transform: translateX(-100%);
+}
+
+/* Spend: one stacked bar, a segment per run, widest first. */
+.act-spend {
+  justify-content: center;
+}
+
+.act-spend-bar {
+  display: flex;
+  gap: 2px;
+  width: 100%;
+  height: 28px;
+}
+
+.act-spend-seg {
+  appearance: none;
+  flex: 0 1 0;
+  min-width: 3px;
+  height: 100%;
+  padding: 0;
+  text-indent: 8px;
+  border: 0;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--ink) 34%, transparent);
+  color: var(--ink);
+  font-size: 11px;
+  line-height: 28px;
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  cursor: pointer;
+  transition: background 120ms var(--ease-out);
+}
+
+.act-spend-seg.is-rank-0 {
+  background: color-mix(in srgb, var(--ink) 85%, transparent);
+  color: var(--pane);
+}
+
+.act-spend-seg.is-rank-1 {
+  background: color-mix(in srgb, var(--ink) 58%, transparent);
+  color: var(--pane);
+}
+
+.act-spend-seg.is-rest {
+  padding: 0;
+  background-color: color-mix(in srgb, var(--ink) 20%, transparent);
+}
+
+.act-spend-seg:hover,
+.act-spend-seg.is-hovered {
+  background-color: var(--ink);
+  color: var(--pane);
+  transform: translateY(-1px);
+}
+
+.act-spend-seg:focus-visible {
+  outline-offset: 3px;
+}
+
+/* Checks: one dot per detector. Clear dots carry no label. */
+.act-checks {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: center;
+  gap: 8px 24px;
+}
+
+.act-check {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+  padding: 0 2px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 18px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.act-check:hover .tf-dot {
+  box-shadow: 0 0 0 3px var(--hover);
+}
+
+/* ----- Evidence drawer ----------------------------------------------------------------- */
+
+.act-evidence {
+  animation: act-drawer-in 180ms var(--ease-drawer);
+}
+
+@keyframes act-drawer-in {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+
+.act-evidence h2 {
+  margin: 0;
+}
+
+.act-ev-subject-title {
+  font: 500 15px/22px var(--font-sans);
+  overflow-wrap: anywhere;
+}
+
+.act-ev-subject-fig {
+  margin-top: 2px;
+  font: 400 22px/28px var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.act-ev-text {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--ink2);
+  overflow-wrap: anywhere;
+}
+
+.act-evidence .tf-table + .act-ev-text,
+.act-evidence .tf-kv + .tf-table,
+.act-evidence .tf-kv + .act-ev-list,
+.act-evidence .act-ev-text + .tf-table {
+  margin-top: 12px;
+}
+
+.act-evidence .tf-link {
+  margin-top: 12px;
+}
+
+.act-evidence .tf-table th.r,
+.act-evidence .tf-table td.r {
+  padding-left: 14px;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+.act-ev-rowdot {
+  margin-right: 6px;
+  vertical-align: 1px;
+}
+
+/* A config key and its value sit side by side; the sign between them is drawn here. */
+.act-evidence .tf-kv dd > .act-ev-pair {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 6px;
+}
+
+.act-ev-key {
+  color: var(--ink2);
+}
+
+.act-ev-val::before {
+  content: "= ";
+  color: var(--ink2);
+}
+
+.act-ev-id {
+  display: block;
+  font-size: 11px;
+  line-height: 16px;
+  overflow-wrap: anywhere;
+}
+
+.act-ev-dim {
+  display: block;
+  color: var(--ink2);
+}
+
+.act-ev-code {
+  font-size: 11px;
+  line-height: 17px;
+  overflow-wrap: anywhere;
+}
+
+.act-evidence .tf-kv dd > span {
+  display: block;
+}
+
+.act-evidence .tf-kv dd > span > .num,
+.act-evidence p .act-ev-code {
+  display: inline;
+}
+
+.act-ev-list,
+.act-ev-detectors {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.act-ev-list > li {
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr);
+  column-gap: 10px;
+  align-items: baseline;
+  padding: 6px 0;
+  font-size: 12px;
+  line-height: 17px;
+  color: var(--ink2);
+  overflow-wrap: anywhere;
+}
+
+.act-ev-detectors > li {
+  padding: 10px 8px;
+  margin: 0 -8px;
+  border-radius: 6px;
+}
+
+.act-ev-detectors > li + li {
+  box-shadow: inset 0 1px 0 var(--line);
+  border-radius: 0;
+}
+
+.act-ev-detectors > li.is-current {
+  background: var(--selected);
+  border-radius: 6px;
+  box-shadow: none;
+}
+
+.act-ev-det-head {
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr) auto;
+  column-gap: 10px;
+  align-items: baseline;
+}
+
+.act-ev-det-title {
+  font-weight: 500;
+}
+
+.act-ev-det-metric {
+  font-size: 12px;
+  color: var(--ink2);
+  text-align: right;
+}
+
+.act-ev-detectors .act-ev-text {
+  margin: 4px 0 0 18px;
+  font-size: 12px;
+  line-height: 17px;
+}
+
+.act-ledger tr.is-current td {
+  background: var(--selected);
+}
+
+.act-ledger-open {
+  appearance: none;
+  display: block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.act-ledger-open:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Text for screen readers only. */
+.act-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ----- Narrow layouts ------------------------------------------------------------------ */
+
+/* A narrow stage stacks each head above its chart. */
+@container act-main (max-width: 560px) {
+  .act-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-auto-rows: auto;
+    background: var(--pane);
+  }
+  .act-headcell {
+    padding: 20px 24px 10px;
+  }
+  .act-grid > .act-headcell:first-child {
+    padding-top: 20px;
+  }
+  .act-chart {
+    padding: 14px 24px 18px;
+  }
+  .act-chart:nth-child(2) {
+    min-height: 200px;
+  }
+  .act-chart:nth-child(4) {
+    min-height: 200px;
+  }
+  .act-chart:nth-child(6) {
+    min-height: 96px;
+  }
+  .act-chart:nth-child(8) {
+    min-height: 60px;
+  }
+  .act-chart:nth-child(10) {
+    min-height: 56px;
+  }
+  .act-live-readout {
+    display: none;
+  }
+  .act-wait-row {
+    grid-template-columns: 72px minmax(0, 1fr);
+    column-gap: 12px;
+  }
+  .act-wait-val {
+    display: none;
+  }
+  .act-wait-axis {
+    margin-left: 84px;
+    margin-right: 0;
+  }
+}
+
+/* A narrow window: the drawer covers the view so the charts keep their width. */
+@media (max-width: 1100px) {
+  .act-view {
+    position: relative;
+  }
+  .act-evidence {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 5;
+    width: min(var(--drawer-w), 100%);
+  }
+}
+
+@media (max-width: 900px) {
+  .act-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-auto-rows: auto;
+    background: var(--pane);
+  }
+  .act-headcell {
+    padding: 20px 24px 10px;
+  }
+  .act-grid > .act-headcell:first-child {
+    padding-top: 20px;
+  }
+  .act-chart {
+    padding: 14px 24px 18px;
+  }
+  .act-chart:nth-child(2),
+  .act-chart:nth-child(4) {
+    min-height: 200px;
+  }
+  .act-chart:nth-child(6) {
+    min-height: 96px;
+  }
+  .act-chart:nth-child(8) {
+    min-height: 60px;
+  }
+  .act-chart:nth-child(10) {
+    min-height: 56px;
+  }
+}

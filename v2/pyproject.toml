@@ -1,0 +1,15 @@
+[project]
+name = "tenfour-insights"
+version = "0.2.0"
+description = "Local-first observability, Skydive monitor, API pass-through logger, and post-training studio for AI agent traces."
+requires-python = ">=3.12,<3.15"
+dependencies = [
+    "cryptography>=44",
+    "duckdb>=1.1",
+    "pyarrow>=17",
+    "pytz>=2026.6",
+    "zstandard>=0.23",
+]
+
+[project.scripts]
+tf-insights = "inspector.server:main"
